@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracker Daily</title>
+  <style>
+    :root {
+      --bg: #faf9fb;
+      --surface: #ffffff;
+      --border: #e6e2ec;
+      --text: #221f2b;
+      --muted: #6c667a;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --pastel-mint: #e7f6ef;
+      --pastel-rose: #fdecef;
+      --pastel-sky: #eaf3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .app { max-width: 780px; margin: 0 auto; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 5px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--pastel-sky); color: var(--text); }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .card.in { background: var(--pastel-mint); }
+    .card.out { background: var(--pastel-rose); }
+    .card.bal { background: var(--pastel-sky); }
+    .card-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .card-val { font-size: 18px; font-weight: 800; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .seg button {
+      border: none;
+      background: var(--surface);
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--text); color: #fff; }
+    input, select, button.primary {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+    button.primary { background: var(--text); color: #fff; font-weight: 700; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .del { border: none; background: transparent; color: #b42318; font-weight: 700; cursor: pointer; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="tabs">
+      <button class="tab-btn" data-tab="harian">Harian</button>
+      <button class="tab-btn active" data-tab="keuangan">Keuangan</button>
+      <button class="tab-btn" data-tab="catatan">Catatan</button>
+    </nav>
+
+    <section id="tab-harian" class="panel" hidden>
+      <p>Tab Harian siap disambungkan dengan checklist aktivitasmu.</p>
+    </section>
+
+    <section id="tab-keuangan" class="panel">
+      <div class="summary">
+        <div class="card in">
+          <div class="card-label">Total Pemasukan</div>
+          <div class="card-val" id="sumIn">Rp0</div>
+        </div>
+        <div class="card out">
+          <div class="card-label">Total Pengeluaran</div>
+          <div class="card-val" id="sumOut">Rp0</div>
+        </div>
+        <div class="card bal">
+          <div class="card-label">Saldo Bersih</div>
+          <div class="card-val" id="sumBal">Rp0</div>
+        </div>
+      </div>
+
+      <form id="txForm" class="row">
+        <div class="seg" role="group">
+          <button type="button" data-type="pemasukan">Pemasukan</button>
+          <button type="button" data-type="pengeluaran" class="active">Pengeluaran</button>
+        </div>
+        <input id="txTitle" type="text" placeholder="Keterangan" required />
+        <input id="txAmount" type="number" min="1" placeholder="Nominal (Rp)" required />
+        <input id="txDate" type="date" value="2026-12-30" required />
+        <select id="txCat">
+          <option>Makan & Minum</option>
+          <option>Transport</option>
+          <option>Kuliah & Buku</option>
+          <option>Hiburan</option>
+          <option>Tagihan</option>
+          <option>Belanja</option>
+          <option>Honor / Tutor</option>
+          <option>Lainnya</option>
+        </select>
+        <button class="primary" type="submit">Simpan</button>
+      </form>
+
+      <div class="row">
+        <input id="filterMonth" type="month" value="2026-12" />
+        <select id="filterType">
+          <option value="all">Semua Tipe</option>
+          <option value="pemasukan">Pemasukan</option>
+          <option value="pengeluaran">Pengeluaran</option>
+        </select>
+      </div>
+
+      <ul id="txList"></ul>
+    </section>
+
+    <section id="tab-catatan" class="panel" hidden>
+      <p>Tab Catatan siap dipakai.</p>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "keuangan_entries_v1";
+    const SEED = [
+      { id: "1", type: "pemasukan", title: "Honor les / tutor", amount: 350000, date: "2026-12-05", category: "Honor / Tutor" },
+      { id: "2", type: "pengeluaran", title: "KRL & ongkos kampus", amount: 65000, date: "2026-12-12", category: "Transport" },
+      { id: "3", type: "pengeluaran", title: "Makan siang & kopi", amount: 48000, date: "2026-12-20", category: "Makan & Minum" }
+    ];
+    const fmt = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+    let currentType = "pengeluaran";
+
+    const loadEntries = () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED));
+        return [...SEED];
+      }
+      try { return JSON.parse(raw); } catch { return [...SEED]; }
+    };
+
+    const showToast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    };
+
+    let entries = loadEntries();
+
+    const render = () => {
+      const month = document.getElementById("filterMonth").value;
+      const type = document.getElementById("filterType").value;
+      const filtered = entries.filter((e) => (!month || e.date.startsWith(month)) && (type === "all" || e.type === type));
+
+      const sumIn = filtered.filter((e) => e.type === "pemasukan").reduce((a, b) => a + b.amount, 0);
+      const sumOut = filtered.filter((e) => e.type === "pengeluaran").reduce((a, b) => a + b.amount, 0);
+      document.getElementById("sumIn").textContent = fmt(sumIn);
+      document.getElementById("sumOut").textContent = fmt(sumOut);
+      document.getElementById("sumBal").textContent = fmt(sumIn - sumOut);
+
+      const list = document.getElementById("txList");
+      list.innerHTML = filtered.map((e) => `
+        <li>
+          <div>
+            <strong>${e.title}</strong><br />
+            <small>${e.date} · ${e.category}</small>
+          </div>
+          <div>
+            <span>${e.type === "pemasukan" ? "+" : "-"}${fmt(e.amount)}</span>
+            <button class="del" data-id="${e.id}" aria-label="Hapus">Hapus</button>
+          </div>
+        </li>
+      `).join("") || "<li>Belum ada transaksi untuk filter ini.</li>";
+    };
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["harian", "keuangan", "catatan"].forEach((id) => {
+          document.getElementById("tab-" + id).hidden = id !== target;
+        });
+      });
+    });
+
+    document.querySelectorAll(".seg button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentType = btn.dataset.type;
+      });
+    });
+
+    document.getElementById("txForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("txTitle").value.trim();
+      const amount = Number(document.getElementById("txAmount").value);
+      const date = document.getElementById("txDate").value;
+      const category = document.getElementById("txCat").value;
+      if (!title || !amount || !date) return;
+      entries.unshift({ id: String(Date.now()), type: currentType, title, amount, date, category });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      e.target.reset();
+      document.getElementById("txDate").value = "2026-12-30";
+      render();
+      showToast("Transaksi tersimpan");
+    });
+
+    document.getElementById("txList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".del");
+      if (!btn) return;
+      entries = entries.filter((item) => item.id !== btn.dataset.id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      render();
+      showToast("Entri dihapus");
+    });
+
+    document.getElementById("filterMonth").addEventListener("change", render);
+    document.getElementById("filterType").addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
