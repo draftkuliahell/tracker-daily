@@ -6,288 +6,586 @@
   <title>Tracker Daily</title>
   <style>
     :root {
-      --bg: #faf9fb;
-      --surface: #ffffff;
-      --border: #e6e2ec;
-      --text: #221f2b;
-      --muted: #6c667a;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --pastel-mint: #e7f6ef;
-      --pastel-rose: #fdecef;
-      --pastel-sky: #eaf3ff;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --soft-blue: #dbeafe;
+      --soft-pink: #fce7f3;
+      --soft-teal: #ccfbf1;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       padding: 20px;
     }
-    .app { max-width: 780px; margin: 0 auto; }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface);
+      gap: 10px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 5px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
+
     .tab-btn {
       border: none;
       background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 10px 8px;
-      border-radius: var(--radius-sm);
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
       cursor: pointer;
+      color: var(--text);
     }
-    .tab-btn.active { background: var(--pastel-sky); color: var(--text); }
-    .summary {
+
+    .tab-btn.active {
+      background: var(--soft-blue);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       margin-bottom: 16px;
     }
-    .card {
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .card.in { background: var(--pastel-mint); }
-    .card.out { background: var(--pastel-rose); }
-    .card.bal { background: var(--pastel-sky); }
-    .card-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      opacity: 0.85;
-      margin-bottom: 4px;
-    }
-    .card-val { font-size: 18px; font-weight: 800; }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+
+    .stat {
       padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
-    .seg button {
-      border: none;
-      background: var(--surface);
-      padding: 8px 14px;
-      font-weight: 700;
+    .stat.in { background: #e0f2fe; }
+    .stat.out { background: #fce7f3; }
+    .stat.bal { background: #d1fae5; }
+    .stat small { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+    .stat strong { display: block; font-size: 22px; margin-top: 6px; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
       cursor: pointer;
     }
-    .seg button.active { background: var(--text); color: #fff; }
-    input, select, button.primary {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 14px;
+
+    .emoji-picker {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    button.primary { background: var(--text); color: #fff; font-weight: 700; cursor: pointer; }
-    ul { list-style: none; padding: 0; margin: 0; }
-    li {
+
+    .emoji-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .emoji-btn.selected {
+      border-color: var(--accent);
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .activity-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fafafa;
+    }
+
+    .activity-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .activity-item.done .act-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .act-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Kalender Mood Bulanan */
+    .mood-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
     }
-    .del { border: none; background: transparent; color: #b42318; font-weight: 700; cursor: pointer; }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--text);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      opacity: 0;
-      transition: opacity 0.15s ease;
+
+    .mood-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 12px;
     }
-    .toast.show { opacity: 1; }
+
+    .legend-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.08);
+      font-weight: 500;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .dow {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .day-cell {
+      min-height: 76px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: transform .12s ease;
+    }
+
+    .day-cell:hover { transform: translateY(-2px); }
+    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day-cell.empty:hover { transform: none; }
+
+    .day-num { font-size: 13px; font-weight: 700; }
+    .day-mood { font-size: 20px; text-align: right; }
+    .day-count { font-size: 11px; color: #374151; }
+
+    /* Warna latar per mood */
+    .mood-awesome { background: #fef08a; border-color: #eab308; } /* 🤩 */
+    .mood-happy   { background: #bbf7d0; border-color: #22c55e; } /* 😄 */
+    .mood-okay    { background: #dbeafe; border-color: #3b82f6; } /* 😐 */
+    .mood-sad     { background: #e9d5ff; border-color: #a855f7; } /* 😔 */
+    .mood-angry   { background: #fecaca; border-color: #ef4444; } /* 😡 */
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .day-cell { min-height: 62px; padding: 6px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <nav class="tabs">
-      <button class="tab-btn" data-tab="harian">Harian</button>
-      <button class="tab-btn active" data-tab="keuangan">Keuangan</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="harian">Harian</button>
+      <button class="tab-btn" data-tab="keuangan">Keuangan</button>
       <button class="tab-btn" data-tab="catatan">Catatan</button>
-    </nav>
+    </div>
 
-    <section id="tab-harian" class="panel" hidden>
-      <p>Tab Harian siap disambungkan dengan checklist aktivitasmu.</p>
+    <!-- TAB HARIAN: Activity + Rate Emoji + Rekap Mood Bulanan -->
+    <section id="tab-harian" class="panel active">
+      <div class="card">
+        <h3 style="margin:0 0 12px;">List Activity & Rate Mood</h3>
+        <form id="activityForm">
+          <div class="form-row">
+            <input type="date" id="actDate" required />
+            <input type="text" id="actTitle" placeholder="Tulis aktivitas hari ini (mis. Praktikum / Nugas)" style="flex:1; min-width:220px;" required />
+            <button type="submit" class="primary">Tambah</button>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <span class="act-meta">Rate / Mood:</span>
+            <div class="emoji-picker" id="emojiPicker">
+              <button type="button" class="emoji-btn selected" data-mood="awesome" data-emoji="🤩" title="Seru banget">🤩</button>
+              <button type="button" class="emoji-btn" data-mood="happy" data-emoji="😄" title="Senang">😄</button>
+              <button type="button" class="emoji-btn" data-mood="okay" data-emoji="😐" title="Biasa aja">😐</button>
+              <button type="button" class="emoji-btn" data-mood="sad" data-emoji="😔" title="Capek / Sedih">😔</button>
+              <button type="button" class="emoji-btn" data-mood="angry" data-emoji="😡" title="Kesal">😡</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="mood-header">
+          <h3 style="margin:0;">Daftar Aktivitas</h3>
+          <input type="month" id="moodMonth" />
+        </div>
+        <ul class="activity-list" id="activityList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="mood-header">
+          <h3 style="margin:0;">Rekap Mood Bulanan (Per Tanggal)</h3>
+          <span class="act-meta" id="moodMonthLabel"></span>
+        </div>
+
+        <div class="mood-legend">
+          <span class="legend-pill mood-awesome">🤩 Seru banget</span>
+          <span class="legend-pill mood-happy">😄 Senang</span>
+          <span class="legend-pill mood-okay">😐 Biasa aja</span>
+          <span class="legend-pill mood-sad">😔 Capek / Sedih</span>
+          <span class="legend-pill mood-angry">😡 Kesal</span>
+        </div>
+
+        <div class="calendar-grid" id="moodCalendar"></div>
+      </div>
     </section>
 
+    <!-- TAB KEUANGAN -->
     <section id="tab-keuangan" class="panel">
-      <div class="summary">
-        <div class="card in">
-          <div class="card-label">Total Pemasukan</div>
-          <div class="card-val" id="sumIn">Rp0</div>
-        </div>
-        <div class="card out">
-          <div class="card-label">Total Pengeluaran</div>
-          <div class="card-val" id="sumOut">Rp0</div>
-        </div>
-        <div class="card bal">
-          <div class="card-label">Saldo Bersih</div>
-          <div class="card-val" id="sumBal">Rp0</div>
-        </div>
+      <div class="summary-grid">
+        <div class="stat in"><small>TOTAL PEMASUKAN</small><strong id="sumIn">Rp 0</strong></div>
+        <div class="stat out"><small>TOTAL PENGELUARAN</small><strong id="sumOut">Rp 0</strong></div>
+        <div class="stat bal"><small>SALDO BERSIH</small><strong id="sumBal">Rp 0</strong></div>
       </div>
-
-      <form id="txForm" class="row">
-        <div class="seg" role="group">
-          <button type="button" data-type="pemasukan">Pemasukan</button>
-          <button type="button" data-type="pengeluaran" class="active">Pengeluaran</button>
+      <div class="card">
+        <form id="txForm">
+          <div class="form-row">
+            <select id="txType">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+            <input type="text" id="txDesc" placeholder="Keterangan" required />
+            <input type="number" id="txAmount" placeholder="Nominal (Rp)" min="0" required />
+          </div>
+          <div class="form-row">
+            <input type="date" id="txDate" required />
+            <select id="txCat">
+              <option>Makan & Minum</option>
+              <option>Transport</option>
+              <option>Kuliah</option>
+              <option>Hiburan</option>
+              <option>Lainnya</option>
+            </select>
+            <button type="submit" class="primary">Simpan</button>
+          </div>
+        </form>
+        <div class="form-row">
+          <input type="month" id="filterMonth" />
+          <select id="filterType">
+            <option value="all">Semua Tipe</option>
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+          </select>
         </div>
-        <input id="txTitle" type="text" placeholder="Keterangan" required />
-        <input id="txAmount" type="number" min="1" placeholder="Nominal (Rp)" required />
-        <input id="txDate" type="date" value="2026-12-30" required />
-        <select id="txCat">
-          <option>Makan & Minum</option>
-          <option>Transport</option>
-          <option>Kuliah & Buku</option>
-          <option>Hiburan</option>
-          <option>Tagihan</option>
-          <option>Belanja</option>
-          <option>Honor / Tutor</option>
-          <option>Lainnya</option>
-        </select>
-        <button class="primary" type="submit">Simpan</button>
-      </form>
-
-      <div class="row">
-        <input id="filterMonth" type="month" value="2026-12" />
-        <select id="filterType">
-          <option value="all">Semua Tipe</option>
-          <option value="pemasukan">Pemasukan</option>
-          <option value="pengeluaran">Pengeluaran</option>
-        </select>
+        <div id="txList" class="act-meta">Belum ada transaksi untuk filter ini.</div>
       </div>
-
-      <ul id="txList"></ul>
     </section>
 
-    <section id="tab-catatan" class="panel" hidden>
-      <p>Tab Catatan siap dipakai.</p>
+    <!-- TAB CATATAN -->
+    <section id="tab-catatan" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">Catatan</h3>
+        <textarea id="noteArea" rows="8" style="width:100%;" placeholder="Tulis catatan bebas di sini..."></textarea>
+      </div>
     </section>
   </div>
 
-  <div id="toast" class="toast"></div>
-
   <script>
-    const STORAGE_KEY = "keuangan_entries_v1";
-    const SEED = [
-      { id: "1", type: "pemasukan", title: "Honor les / tutor", amount: 350000, date: "2026-12-05", category: "Honor / Tutor" },
-      { id: "2", type: "pengeluaran", title: "KRL & ongkos kampus", amount: 65000, date: "2026-12-12", category: "Transport" },
-      { id: "3", type: "pengeluaran", title: "Makan siang & kopi", amount: 48000, date: "2026-12-20", category: "Makan & Minum" }
-    ];
-    const fmt = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
-    let currentType = "pengeluaran";
-
-    const loadEntries = () => {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED));
-        return [...SEED];
-      }
-      try { return JSON.parse(raw); } catch { return [...SEED]; }
+    const MOOD_META = {
+      awesome: { emoji: '🤩', label: 'Seru banget', cls: 'mood-awesome', score: 5 },
+      happy:   { emoji: '😄', label: 'Senang',      cls: 'mood-happy',   score: 4 },
+      okay:    { emoji: '😐', label: 'Biasa aja',   cls: 'mood-okay',    score: 3 },
+      sad:     { emoji: '😔', label: 'Capek/Sedih', cls: 'mood-sad',     score: 2 },
+      angry:   { emoji: '😡', label: 'Kesal',       cls: 'mood-angry',   score: 1 }
     };
 
-    const showToast = (msg) => {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
-    };
+    const KEY_ACT  = 'tracker_daily_activities_v1';
+    const KEY_TX   = 'tracker_daily_tx_v1';
+    const KEY_NOTE = 'tracker_daily_note_v1';
 
-    let entries = loadEntries();
+    let selectedMood = 'awesome';
+    let activities = JSON.parse(localStorage.getItem(KEY_ACT) || '[]');
+    let transactions = JSON.parse(localStorage.getItem(KEY_TX) || '[]');
 
-    const render = () => {
-      const month = document.getElementById("filterMonth").value;
-      const type = document.getElementById("filterType").value;
-      const filtered = entries.filter((e) => (!month || e.date.startsWith(month)) && (type === "all" || e.type === type));
-
-      const sumIn = filtered.filter((e) => e.type === "pemasukan").reduce((a, b) => a + b.amount, 0);
-      const sumOut = filtered.filter((e) => e.type === "pengeluaran").reduce((a, b) => a + b.amount, 0);
-      document.getElementById("sumIn").textContent = fmt(sumIn);
-      document.getElementById("sumOut").textContent = fmt(sumOut);
-      document.getElementById("sumBal").textContent = fmt(sumIn - sumOut);
-
-      const list = document.getElementById("txList");
-      list.innerHTML = filtered.map((e) => `
-        <li>
-          <div>
-            <strong>${e.title}</strong><br />
-            <small>${e.date} · ${e.category}</small>
-          </div>
-          <div>
-            <span>${e.type === "pemasukan" ? "+" : "-"}${fmt(e.amount)}</span>
-            <button class="del" data-id="${e.id}" aria-label="Hapus">Hapus</button>
-          </div>
-        </li>
-      `).join("") || "<li>Belum ada transaksi untuk filter ini.</li>";
-    };
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["harian", "keuangan", "catatan"].forEach((id) => {
-          document.getElementById("tab-" + id).hidden = id !== target;
-        });
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
       });
     });
 
-    document.querySelectorAll(".seg button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".seg button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentType = btn.dataset.type;
+    // Default dates
+    const today = new Date().toISOString().slice(0, 10);
+    const currentYM = today.slice(0, 7);
+    document.getElementById('actDate').value = today;
+    document.getElementById('txDate').value = today;
+    document.getElementById('moodMonth').value = currentYM;
+    document.getElementById('filterMonth').value = currentYM;
+
+    // Emoji picker
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMood = btn.dataset.mood;
       });
     });
 
-    document.getElementById("txForm").addEventListener("submit", (e) => {
+    // Activity form
+    document.getElementById('activityForm').addEventListener('submit', e => {
       e.preventDefault();
-      const title = document.getElementById("txTitle").value.trim();
-      const amount = Number(document.getElementById("txAmount").value);
-      const date = document.getElementById("txDate").value;
-      const category = document.getElementById("txCat").value;
-      if (!title || !amount || !date) return;
-      entries.unshift({ id: String(Date.now()), type: currentType, title, amount, date, category });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      e.target.reset();
-      document.getElementById("txDate").value = "2026-12-30";
-      render();
-      showToast("Transaksi tersimpan");
+      const date = document.getElementById('actDate').value;
+      const title = document.getElementById('actTitle').value.trim();
+      if (!date || !title) return;
+
+      activities.unshift({
+        id: Date.now(),
+        date,
+        title,
+        mood: selectedMood,
+        done: false
+      });
+      localStorage.setItem(KEY_ACT, JSON.stringify(activities));
+      document.getElementById('actTitle').value = '';
+      document.getElementById('moodMonth').value = date.slice(0, 7);
+      renderActivities();
+      renderMoodCalendar();
     });
 
-    document.getElementById("txList").addEventListener("click", (e) => {
-      const btn = e.target.closest(".del");
-      if (!btn) return;
-      entries = entries.filter((item) => item.id !== btn.dataset.id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      render();
-      showToast("Entri dihapus");
+    function toggleActivity(id) {
+      activities = activities.map(a => a.id === id ? { ...a, done: !a.done } : a);
+      localStorage.setItem(KEY_ACT, JSON.stringify(activities));
+      renderActivities();
+    }
+
+    function deleteActivity(id) {
+      activities = activities.filter(a => a.id !== id);
+      localStorage.setItem(KEY_ACT, JSON.stringify(activities));
+      renderActivities();
+      renderMoodCalendar();
+    }
+
+    function renderActivities() {
+      const ym = document.getElementById('moodMonth').value;
+      const list = document.getElementById('activityList');
+      const filtered = activities.filter(a => !ym || a.date.startsWith(ym));
+
+      if (!filtered.length) {
+        list.innerHTML = '<li class="act-meta">Belum ada aktivitas di bulan ini.</li>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(a => {
+        const meta = MOOD_META[a.mood] || MOOD_META.okay;
+        return `
+          <li class="activity-item ${a.done ? 'done' : ''}">
+            <div class="activity-left">
+              <input type="checkbox" ${a.done ? 'checked' : ''} onchange="toggleActivity(${a.id})" />
+              <div>
+                <div class="act-title">${escapeHtml(a.title)}</div>
+                <div class="act-meta">${a.date} · ${meta.label}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:20px;">${meta.emoji}</span>
+              <button class="btn-ghost" onclick="deleteActivity(${a.id})">Hapus</button>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderMoodCalendar() {
+      const ym = document.getElementById('moodMonth').value || currentYM;
+      const [year, month] = ym.split('-').map(Number);
+      const grid = document.getElementById('moodCalendar');
+      const label = document.getElementById('moodMonthLabel');
+
+      const monthName = new Date(year, month - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      label.textContent = monthName;
+
+      const dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      const firstDay = new Date(year, month - 1, 1).getDay(); // 0=Min
+      const offset = (firstDay + 6) % 7; // 0=Sen
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      // Hitung mood dominan per tanggal (pakai rata-rata skor biar adil kalau ada beberapa activity)
+      const byDay = {};
+      activities.filter(a => a.date.startsWith(ym)).forEach(a => {
+        const day = Number(a.date.slice(8, 10));
+        if (!byDay[day]) byDay[day] = [];
+        byDay[day].push(a.mood);
+      });
+
+      let html = dows.map(d => `<div class="dow">${d}</div>`).join('');
+      for (let i = 0; i < offset; i++) {
+        html += `<div class="day-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const moods = byDay[d] || [];
+        let moodClass = '';
+        let emoji = '';
+        let countText = '';
+
+        if (moods.length) {
+          const avg = moods.reduce((acc, m) => acc + (MOOD_META[m]?.score || 3), 0) / moods.length;
+          const nearestKey = Object.entries(MOOD_META).reduce((best, [k, v]) =>
+            Math.abs(v.score - avg) < Math.abs(MOOD_META[best].score - avg) ? k : best
+          , 'okay');
+          moodClass = MOOD_META[nearestKey].cls;
+          emoji = MOOD_META[nearestKey].emoji;
+          countText = `${moods.length} act`;
+        }
+
+        const isoDate = `${ym}-${String(d).padStart(2, '0')}`;
+        html += `
+          <div class="day-cell ${moodClass}" onclick="pickDateForMood('${isoDate}')" title="Klik untuk isi aktivitas di ${isoDate}">
+            <div class="day-num">${d}</div>
+            <div class="day-mood">${emoji}</div>
+            <div class="day-count">${countText}</div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function pickDateForMood(isoDate) {
+      document.getElementById('actDate').value = isoDate;
+      document.getElementById('actTitle').focus();
+    }
+
+    document.getElementById('moodMonth').addEventListener('change', () => {
+      renderActivities();
+      renderMoodCalendar();
     });
 
-    document.getElementById("filterMonth").addEventListener("change", render);
-    document.getElementById("filterType").addEventListener("change", render);
+    // Keuangan
+    const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
-    render();
+    document.getElementById('txForm').addEventListener('submit', e => {
+      e.preventDefault();
+      transactions.push({
+        id: Date.now(),
+        type: document.getElementById('txType').value,
+        desc: document.getElementById('txDesc').value.trim(),
+        amount: Number(document.getElementById('txAmount').value || 0),
+        date: document.getElementById('txDate').value,
+        cat: document.getElementById('txCat').value
+      });
+      localStorage.setItem(KEY_TX, JSON.stringify(transactions));
+      document.getElementById('txDesc').value = '';
+      document.getElementById('txAmount').value = '';
+      renderTx();
+    });
+
+    function renderTx() {
+      const ym = document.getElementById('filterMonth').value;
+      const type = document.getElementById('filterType').value;
+      const rows = transactions.filter(t => (!ym || t.date.startsWith(ym)) && (type === 'all' || t.type === type));
+
+      const inc = rows.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const out = rows.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+      document.getElementById('sumIn').textContent = fmtRp(inc);
+      document.getElementById('sumOut').textContent = fmtRp(out);
+      document.getElementById('sumBal').textContent = fmtRp(inc - out);
+
+      const box = document.getElementById('txList');
+      if (!rows.length) {
+        box.textContent = 'Belum ada transaksi untuk filter ini.';
+        return;
+      }
+      box.innerHTML = rows.map(t =>
+        `<div class="activity-item"><span>${t.date} · ${escapeHtml(t.desc)} (${t.cat})</span><strong>${t.type === 'income' ? '+' : '-'}${fmtRp(t.amount)}</strong></div>`
+      ).join('');
+    }
+
+    document.getElementById('filterMonth').addEventListener('change', renderTx);
+    document.getElementById('filterType').addEventListener('change', renderTx);
+
+    // Catatan
+    const noteArea = document.getElementById('noteArea');
+    noteArea.value = localStorage.getItem(KEY_NOTE) || '';
+    noteArea.addEventListener('input', () => localStorage.setItem(KEY_NOTE, noteArea.value));
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    renderActivities();
+    renderMoodCalendar();
+    renderTx();
   </script>
 </body>
 </html>
