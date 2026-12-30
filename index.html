@@ -17,272 +17,487 @@
       --btn-ink: #fbf8f4;
 
       --m-awesome-bg: #fef08a; --m-awesome-line: #eab308; --m-awesome-ink: #3f3600;
-      --m-happy-bg:   #bbf7d0; --m-happy-line:   #22c55e; --m-happy-ink:   #103b21;
-      --m-okay-bg:    #bae6fd; --m-okay-line:    #38bdf8; --m-okay-ink:    #0c3347;
-      --m-sad-bg:     #e9d5ff; --m-sad-line:     #a855f7; --m-sad-ink:     #351754;
-      --m-angry-bg:   #fecdd3; --m-angry-line:   #fb7185; --m-angry-ink:   #4d121d;
+      --m-happy-bg: #bbf7d0;   --m-happy-line: #22c55e;   --m-happy-ink: #103b21;
+      --m-okay-bg: #bae6fd;    --m-okay-line: #38bdf8;    --m-okay-ink: #0c3347;
+      --m-sad-bg: #e9d5ff;     --m-sad-line: #a855f7;     --m-sad-ink: #351754;
+      --m-angry-bg: #fecdd3;   --m-angry-line: #fb7185;   --m-angry-ink: #4c0d1b;
     }
 
     [data-theme="dark"] {
-      --bg: #14131a;
-      --surface: #1e1c26;
-      --surface-2: #2a2736;
+      --bg: #181620;
+      --surface: #23202e;
+      --surface-2: #2d283d;
       --ink: #f3effa;
-      --muted: #b5aec4;
-      --line: #3b364d;
-      --tab-active: #3d3556;
-      --btn-bg: #cbb8f0;
-      --btn-ink: #181424;
+      --muted: #b5acc7;
+      --line: #3d3652;
+      --tab-active: #473b63;
+      --btn-bg: #cbb8f5;
+      --btn-ink: #181620;
 
-      --m-awesome-bg: #4a4218; --m-awesome-line: #ca8a04; --m-awesome-ink: #fef08a;
-      --m-happy-bg:   #193b28; --m-happy-line:   #22c55e; --m-happy-ink:   #bbf7d0;
-      --m-okay-bg:    #163447; --m-okay-line:    #38bdf8; --m-okay-ink:    #bae6fd;
-      --m-sad-bg:     #322047; --m-sad-line:     #a855f7; --m-sad-ink:     #e9d5ff;
-      --m-angry-bg:   #471d25; --m-angry-line:   #fb7185; --m-angry-ink:   #fecdd3;
+      --m-awesome-bg: #5c4f14; --m-awesome-line: #eab308; --m-awesome-ink: #fef9c3;
+      --m-happy-bg: #16472c;   --m-happy-line: #22c55e;   --m-happy-ink: #dcfce7;
+      --m-okay-bg: #123c54;    --m-okay-line: #38bdf8;    --m-okay-ink: #e0f2fe;
+      --m-sad-bg: #3b1c5e;     --m-sad-line: #a855f7;     --m-sad-ink: #f3e8ff;
+      --m-angry-bg: #591627;   --m-angry-line: #fb7185;   --m-angry-ink: #ffe4e6;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
       padding: 20px;
       transition: background .2s ease, color .2s ease;
     }
-    .wrap { max-width: 900px; margin: 0 auto; }
-    .topbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative;
+      flex-wrap: wrap;
+    }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-ghost:hover { background: var(--surface-2); }
+
+    .color-panel {
+      display: none;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .color-panel.open { display: block; }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .color-item input[type="color"] {
+      width: 34px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: var(--surface); padding: 8px; border-radius: 14px;
-      border: 1px solid var(--line); margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
     }
     .tab {
-      border: 0; background: transparent; padding: 10px; border-radius: 10px;
-      font-weight: 700; cursor: pointer; color: var(--ink);
+      padding: 14px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
     }
     .tab.active { background: var(--tab-active); }
+
     .panel { display: none; }
     .panel.active { display: block; }
+
     .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
     input, select, textarea, button {
-      font: inherit; padding: 9px 12px; border-radius: 10px;
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-    }
-    button.btn {
-      background: var(--btn-bg); color: var(--btn-ink);
-      border-color: var(--btn-bg); font-weight: 600; cursor: pointer;
-    }
-    .emojis { display: flex; gap: 6px; flex-wrap: wrap; }
-    .emo { font-size: 18px; padding: 6px 10px; cursor: pointer; }
-    .emo.sel { background: var(--tab-active); border-color: var(--btn-bg); }
-    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; }
-    .pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-weight: 600; }
-    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); }
-    .day {
-      min-height: 68px; border: 1px solid var(--line); border-radius: 10px;
-      padding: 6px; display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; background: var(--surface-2);
-    }
-    .m-awesome, .pill.m-awesome { background: var(--m-awesome-bg); border-color: var(--m-awesome-line); color: var(--m-awesome-ink); }
-    .m-happy,   .pill.m-happy   { background: var(--m-happy-bg);   border-color: var(--m-happy-line);   color: var(--m-happy-ink); }
-    .m-okay,    .pill.m-okay    { background: var(--m-okay-bg);    border-color: var(--m-okay-line);    color: var(--m-okay-ink); }
-    .m-sad,     .pill.m-sad     { background: var(--m-sad-bg);     border-color: var(--m-sad-line);     color: var(--m-sad-ink); }
-    .m-angry,   .pill.m-angry   { background: var(--m-angry-bg);   border-color: var(--m-angry-line);   color: var(--m-angry-ink); }
-    .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-    .item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--line);
       background: var(--surface-2);
+      color: var(--ink);
+      padding: 10px 12px;
+    }
+    input[type="text"] { flex: 1; min-width: 180px; }
+    button.primary {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 10px 18px;
+    }
+
+    .moods { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .mood-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid transparent;
+    }
+    .mood-btn[data-mood="awesome"] { background: var(--m-awesome-bg); border-color: var(--m-awesome-line); color: var(--m-awesome-ink); }
+    .mood-btn[data-mood="happy"]   { background: var(--m-happy-bg);   border-color: var(--m-happy-line);   color: var(--m-happy-ink); }
+    .mood-btn[data-mood="okay"]    { background: var(--m-okay-bg);    border-color: var(--m-okay-line);    color: var(--m-okay-ink); }
+    .mood-btn[data-mood="sad"]     { background: var(--m-sad-bg);     border-color: var(--m-sad-line);     color: var(--m-sad-ink); }
+    .mood-btn[data-mood="angry"]   { background: var(--m-angry-bg);   border-color: var(--m-angry-line);   color: var(--m-angry-ink); }
+    .mood-btn.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+    .legend span { padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; font-weight: 600; }
+    .l-awesome { background: var(--m-awesome-bg); border-color: var(--m-awesome-line); color: var(--m-awesome-ink); }
+    .l-happy   { background: var(--m-happy-bg);   border-color: var(--m-happy-line);   color: var(--m-happy-ink); }
+    .l-okay    { background: var(--m-okay-bg);    border-color: var(--m-okay-line);    color: var(--m-okay-ink); }
+    .l-sad     { background: var(--m-sad-bg);     border-color: var(--m-sad-line);     color: var(--m-sad-ink); }
+    .l-angry   { background: var(--m-angry-bg);   border-color: var(--m-angry-line);   color: var(--m-angry-ink); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .day {
+      min-height: 62px;
+      border-radius: 12px;
+      padding: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day.mood-awesome { background: var(--m-awesome-bg); border-color: var(--m-awesome-line); color: var(--m-awesome-ink); }
+    .day.mood-happy   { background: var(--m-happy-bg);   border-color: var(--m-happy-line);   color: var(--m-happy-ink); }
+    .day.mood-okay    { background: var(--m-okay-bg);    border-color: var(--m-okay-line);    color: var(--m-okay-ink); }
+    .day.mood-sad     { background: var(--m-sad-bg);     border-color: var(--m-sad-line);     color: var(--m-sad-ink); }
+    .day.mood-angry   { background: var(--m-angry-bg);   border-color: var(--m-angry-line);   color: var(--m-angry-ink); }
+
+    ul.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    li.item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
     }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .stat { padding: 14px; border-radius: 12px; font-weight: 700; border: 1px solid var(--line); }
-    .in  { background: var(--m-okay-bg); color: var(--m-okay-ink); }
-    .out { background: var(--m-angry-bg); color: var(--m-angry-ink); }
-    .bal { background: var(--m-happy-bg); color: var(--m-happy-ink); }
-    @media (max-width: 640px) { .stats { grid-template-columns: 1fr; } }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    textarea { width: 100%; min-height: 220px; resize: vertical; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <button type="button" id="themeToggle">🌙 Dark Mode</button>
-  </div>
+  <div class="wrap">
+    <div class="topbar">
+      <button type="button" class="btn-ghost" id="colorToggle">🎨 Warna</button>
+      <button type="button" class="btn-ghost" id="themeToggle">🌙 Dark Mode</button>
+    </div>
 
-  <div class="tabs">
-    <button class="tab active" data-t="harian">Harian</button>
-    <button class="tab" data-t="keuangan">Keuangan</button>
-    <button class="tab" data-t="catatan">Catatan</button>
-  </div>
+    <div class="color-panel" id="colorPanel">
+      <div class="color-grid">
+        <label class="color-item">BG <input type="color" id="pickBg"></label>
+        <label class="color-item">Kartu <input type="color" id="pickSurface"></label>
+        <label class="color-item">Permukaan 2 <input type="color" id="pickSurface2"></label>
+        <label class="color-item">Tab Aktif <input type="color" id="pickTab"></label>
+        <label class="color-item">Tombol <input type="color" id="pickBtn"></label>
+      </div>
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <span style="font-size:12px; color:var(--muted);" id="colorModeLabel">Mengatur: Light Mode</span>
+        <button type="button" class="btn-ghost" id="resetColors">Reset Warna</button>
+      </div>
+    </div>
 
-  <div id="p-harian" class="panel active">
-    <div class="card">
-      <form id="actForm">
-        <div class="row">
-          <input type="date" id="actDate" required />
-          <input type="text" id="actTitle" placeholder="Aktivitas hari ini..." style="flex:1;min-width:180px" required />
-          <button class="btn" type="submit">Tambah</button>
-        </div>
-        <div class="row" style="margin:0">
-          <div class="emojis" id="emoBox">
-            <button type="button" class="emo sel" data-m="awesome">🤩</button>
-            <button type="button" class="emo" data-m="happy">😄</button>
-            <button type="button" class="emo" data-m="okay">😐</button>
-            <button type="button" class="emo" data-m="sad">😔</button>
-            <button type="button" class="emo" data-m="angry">😡</button>
+    <div class="tabs">
+      <button class="tab active" data-tab="harian">Harian</button>
+      <button class="tab" data-tab="keuangan">Keuangan</button>
+      <button class="tab" data-tab="catatan">Catatan</button>
+    </div>
+
+    <section class="panel active" id="panel-harian">
+      <div class="card">
+        <form id="actForm">
+          <div class="row">
+            <input type="date" id="actDate" required />
+            <input type="text" id="actTitle" placeholder="Aktivitas hari ini..." required />
+            <button type="submit" class="primary">Tambah</button>
           </div>
+          <div class="moods" id="moodPicker">
+            <button type="button" class="mood-btn selected" data-mood="awesome">🤩 Seru banget</button>
+            <button type="button" class="mood-btn" data-mood="happy">😊 Senang</button>
+            <button type="button" class="mood-btn" data-mood="okay">😐 Biasa aja</button>
+            <button type="button" class="mood-btn" data-mood="sad">😔 Capek / Sedih</button>
+            <button type="button" class="mood-btn" data-mood="angry">😡 Kesal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="cal-head">
+          <h3 style="margin:0;">Rekap Mood Bulanan</h3>
+          <input type="month" id="calMonth" />
         </div>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <strong>Rekap Mood Bulanan</strong>
-        <input type="month" id="moodMonth" />
+        <div class="legend">
+          <span class="l-awesome">🤩 Seru banget</span>
+          <span class="l-happy">😊 Senang</span>
+          <span class="l-okay">😐 Biasa aja</span>
+          <span class="l-sad">😔 Capek / Sedih</span>
+          <span class="l-angry">😡 Kesal</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
       </div>
-      <div class="legend">
-        <span class="pill m-awesome">🤩 Seru banget</span>
-        <span class="pill m-happy">😄 Senang</span>
-        <span class="pill m-okay">😐 Biasa aja</span>
-        <span class="pill m-sad">😔 Capek / Sedih</span>
-        <span class="pill m-angry">😡 Kesal</span>
+
+      <div class="card">
+        <ul class="list" id="actList"></ul>
       </div>
-      <div class="cal" id="cal"></div>
-    </div>
+    </section>
 
-    <div class="card">
-      <strong>Daftar Aktivitas</strong>
-      <ul class="list" id="actList" style="margin-top:10px"></ul>
-    </div>
+    <section class="panel" id="panel-keuangan">
+      <div class="stats">
+        <div class="stat"><div style="font-size:12px;color:var(--muted);">Pemasukan</div><strong id="sIn">Rp 0</strong></div>
+        <div class="stat"><div style="font-size:12px;color:var(--muted);">Pengeluaran</div><strong id="sOut">Rp 0</strong></div>
+        <div class="stat"><div style="font-size:12px;color:var(--muted);">Saldo</div><strong id="sBal">Rp 0</strong></div>
+      </div>
+      <div class="card">
+        <form id="txForm" class="row">
+          <select id="txType">
+            <option value="pemasukan">Pemasukan</option>
+            <option value="pengeluaran">Pengeluaran</option>
+          </select>
+          <input type="text" id="txTitle" placeholder="Keterangan..." required />
+          <input type="number" id="txAmt" placeholder="Nominal" required />
+          <input type="date" id="txDate" required />
+          <button type="submit" class="primary">Simpan</button>
+        </form>
+      </div>
+      <div class="card"><ul class="list" id="txList"></ul></div>
+    </section>
+
+    <section class="panel" id="panel-catatan">
+      <div class="card">
+        <textarea id="note" placeholder="Tulis catatan di sini..."></textarea>
+      </div>
+    </section>
   </div>
 
-  <div id="p-keuangan" class="panel">
-    <div class="stats">
-      <div class="stat in">Pemasukan: <span id="sIn">Rp 0</span></div>
-      <div class="stat out">Pengeluaran: <span id="sOut">Rp 0</span></div>
-      <div class="stat bal">Saldo: <span id="sBal">Rp 0</span></div>
-    </div>
-    <div class="card">
-      <form id="txForm" class="row">
-        <select id="txType"><option value="pengeluaran">Pengeluaran</option><option value="pemasukan">Pemasukan</option></select>
-        <input type="text" id="txTitle" placeholder="Keterangan" required />
-        <input type="number" id="txAmt" placeholder="Nominal" required />
-        <input type="date" id="txDate" required />
-        <button class="btn" type="submit">Simpan</button>
-      </form>
-      <ul class="list" id="txList"></ul>
-    </div>
-  </div>
+  <script>
+    const THEME_KEY = "theme_mode_v1";
+    const CUSTOM_COLOR_KEY = "theme_custom_v1";
+    const ACT_KEY = "activities_mood_v1";
+    const STORAGE_KEY = "keuangan_entries_v1";
+    const NOTE_KEY = "catatan_v1";
 
-  <div id="p-catatan" class="panel">
-    <div class="card">
-      <textarea id="note" rows="8" style="width:100%" placeholder="Catatan..."></textarea>
-    </div>
-  </div>
-</div>
+    const DEFAULTS = {
+      light: { bg: "#f3efe9", surface: "#fbf8f4", surface2: "#ece7f5", tab: "#dfd3f2", btn: "#3b2f54" },
+      dark:  { bg: "#181620", surface: "#23202e", surface2: "#2d283d", tab: "#473b63", btn: "#cbb8f5" }
+    };
 
-<script>
-  const STORAGE_KEY = "keuangan_entries_v1";
-  const ACT_KEY = "activities_mood_v1";
-  const NOTE_KEY = "catatan_v1";
-  const THEME_KEY = "tracker_theme_v1";
+    const MOOD = {
+      awesome: { emoji: "🤩", label: "Seru banget" },
+      happy:   { emoji: "😊", label: "Senang" },
+      okay:    { emoji: "😐", label: "Biasa aja" },
+      sad:     { emoji: "😔", label: "Capek / Sedih" },
+      angry:   { emoji: "😡", label: "Kesal" }
+    };
 
-  const MOOD = {
-    awesome: { e: "🤩", c: "m-awesome", s: 5 },
-    happy:   { e: "😄", c: "m-happy",   s: 4 },
-    okay:    { e: "😐", c: "m-okay",    s: 3 },
-    sad:     { e: "😔", c: "m-sad",     s: 2 },
-    angry:   { e: "😡", c: "m-angry",   s: 1 }
-  };
-
-  const applyTheme = mode => {
-    document.documentElement.dataset.theme = mode;
-    themeToggle.textContent = mode === "dark" ? "☀️ Soft Light" : "🌙 Dark Mode";
-    localStorage.setItem(THEME_KEY, mode);
-  };
-  applyTheme(localStorage.getItem(THEME_KEY) || "light");
-  themeToggle.onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-
-  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
-    document.querySelectorAll(".tab,.panel").forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-    document.getElementById("p-" + b.dataset.t).classList.add("active");
-  });
-
-  const today = new Date().toISOString().slice(0, 10);
-  actDate.value = txDate.value = today;
-  moodMonth.value = today.slice(0, 7);
-
-  let selMood = "awesome";
-  document.querySelectorAll(".emo").forEach(b => b.onclick = () => {
-    document.querySelectorAll(".emo").forEach(x => x.classList.remove("sel"));
-    b.classList.add("sel"); selMood = b.dataset.m;
-  });
-
-  let acts = JSON.parse(localStorage.getItem(ACT_KEY) || "[]");
-  actForm.onsubmit = e => {
-    e.preventDefault();
-    acts.unshift({ id: Date.now(), date: actDate.value, title: actTitle.value.trim(), mood: selMood });
-    localStorage.setItem(ACT_KEY, JSON.stringify(acts));
-    actTitle.value = ""; moodMonth.value = actDate.value.slice(0, 7);
-    renderActs();
-  };
-  moodMonth.onchange = renderActs;
-
-  function renderActs() {
-    const ym = moodMonth.value || today.slice(0, 7);
-    const [y, m] = ym.split("-").map(Number);
-    const off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
-    const days = new Date(y, m, 0).getDate();
-    const byDay = {};
-    acts.filter(a => a.date.startsWith(ym)).forEach(a => (byDay[+a.date.slice(8, 10)] ||= []).push(a.mood));
-
-    let html = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(d => `<div class="dow">${d}</div>`).join("");
-    for (let i = 0; i < off; i++) html += `<div></div>`;
-    for (let d = 1; d <= days; d++) {
-      const ms = byDay[d] || [];
-      let cls = "", emo = "";
-      if (ms.length) {
-        const avg = ms.reduce((s, k) => s + (MOOD[k]?.s || 3), 0) / ms.length;
-        const best = Object.entries(MOOD).reduce((a, [k, v]) => Math.abs(v.s - avg) < Math.abs(MOOD[a].s - avg) ? k : a, "okay");
-        cls = MOOD[best].c; emo = MOOD[best].e;
-      }
-      const iso = `${ym}-${String(d).padStart(2, "0")}`;
-      html += `<div class="day ${cls}" onclick="actDate.value='${iso}'"><strong>${d}</strong><span style="font-size:20px;align-self:flex-end">${emo}</span></div>`;
+    function getCustomColors() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_COLOR_KEY)) || {}; }
+      catch { return {}; }
     }
-    cal.innerHTML = html;
 
-    const rows = acts.filter(a => a.date.startsWith(ym));
-    actList.innerHTML = rows.length ? rows.map(a =>
-      `<li class="item"><span>${MOOD[a.mood]?.e || "😐"} ${a.date} — ${a.title}</span><button onclick="delAct(${a.id})">Hapus</button></li>`
-    ).join("") : `<li style="color:var(--muted)">Belum ada aktivitas.</li>`;
-  }
-  window.delAct = id => { acts = acts.filter(a => a.id !== id); localStorage.setItem(ACT_KEY, JSON.stringify(acts)); renderActs(); };
+    function currentMode() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
 
-  let txs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  const fmt = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
-  txForm.onsubmit = e => {
-    e.preventDefault();
-    txs.unshift({ id: Date.now(), type: txType.value, title: txTitle.value.trim(), amount: +txAmt.value, date: txDate.value });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(txs));
-    txTitle.value = txAmt.value = ""; renderTx();
-  };
-  function renderTx() {
-    const inc = txs.filter(t => t.type === "pemasukan").reduce((s, t) => s + t.amount, 0);
-    const out = txs.filter(t => t.type === "pengeluaran").reduce((s, t) => s + t.amount, 0);
-    sIn.textContent = fmt(inc); sOut.textContent = fmt(out); sBal.textContent = fmt(inc - out);
-    txList.innerHTML = txs.map(t => `<li class="item"><span>${t.date} · ${t.title}</span><strong>${t.type === "pemasukan" ? "+" : "-"}${fmt(t.amount)}</strong></li>`).join("");
-  }
+    function applyCustomColors() {
+      const mode = currentMode();
+      const saved = getCustomColors()[mode] || {};
+      const base = DEFAULTS[mode];
+      const pal = { ...base, ...saved };
 
-  note.value = localStorage.getItem(NOTE_KEY) || "";
-  note.oninput = () => localStorage.setItem(NOTE_KEY, note.value);
+      const root = document.documentElement.style;
+      root.setProperty("--bg", pal.bg);
+      root.setProperty("--surface", pal.surface);
+      root.setProperty("--surface-2", pal.surface2);
+      root.setProperty("--tab-active", pal.tab);
+      root.setProperty("--btn-bg", pal.btn);
 
-  renderActs(); renderTx();
-</script>
+      pickBg.value = pal.bg;
+      pickSurface.value = pal.surface;
+      pickSurface2.value = pal.surface2;
+      pickTab.value = pal.tab;
+      pickBtn.value = pal.btn;
+      colorModeLabel.textContent = mode === "dark" ? "Mengatur: Dark Mode" : "Mengatur: Light Mode";
+    }
+
+    function setTheme(mode) {
+      if (mode === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeToggle.textContent = "☀️ Light Mode";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggle.textContent = "🌙 Dark Mode";
+      }
+      localStorage.setItem(THEME_KEY, mode);
+      applyCustomColors();
+    }
+
+    setTheme(localStorage.getItem(THEME_KEY) || "light");
+    themeToggle.onclick = () => setTheme(currentMode() === "dark" ? "light" : "dark");
+    colorToggle.onclick = () => colorPanel.classList.toggle("open");
+
+    function savePickedColor(key, val) {
+      const mode = currentMode();
+      const all = getCustomColors();
+      all[mode] = { ...(all[mode] || {}), [key]: val };
+      localStorage.setItem(CUSTOM_COLOR_KEY, JSON.stringify(all));
+      applyCustomColors();
+    }
+
+    pickBg.oninput = e => savePickedColor("bg", e.target.value);
+    pickSurface.oninput = e => savePickedColor("surface", e.target.value);
+    pickSurface2.oninput = e => savePickedColor("surface2", e.target.value);
+    pickTab.oninput = e => savePickedColor("tab", e.target.value);
+    pickBtn.oninput = e => savePickedColor("btn", e.target.value);
+
+    resetColors.onclick = () => {
+      const mode = currentMode();
+      const all = getCustomColors();
+      delete all[mode];
+      localStorage.setItem(CUSTOM_COLOR_KEY, JSON.stringify(all));
+      applyCustomColors();
+    };
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    let selectedMood = "awesome";
+    document.querySelectorAll(".mood-btn").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".mood-btn").forEach(x => x.classList.remove("selected"));
+        b.classList.add("selected");
+        selectedMood = b.dataset.mood;
+      };
+    });
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    actDate.value = todayStr;
+    txDate.value = todayStr;
+    calMonth.value = todayStr.slice(0, 7);
+
+    let acts = JSON.parse(localStorage.getItem(ACT_KEY) || "[]");
+    actForm.onsubmit = e => {
+      e.preventDefault();
+      acts.unshift({ id: Date.now(), date: actDate.value, title: actTitle.value.trim(), mood: selectedMood });
+      localStorage.setItem(ACT_KEY, JSON.stringify(acts));
+      actTitle.value = "";
+      renderActs();
+    };
+    window.delAct = id => {
+      acts = acts.filter(a => a.id !== id);
+      localStorage.setItem(ACT_KEY, JSON.stringify(acts));
+      renderActs();
+    };
+
+    function renderCal() {
+      const [y, m] = (calMonth.value || todayStr.slice(0, 7)).split("-").map(Number);
+      const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const moodByDay = {};
+      acts.forEach(a => {
+        if (a.date && a.date.startsWith(`${y}-${String(m).padStart(2, "0")}`)) {
+          moodByDay[a.date] = a.mood;
+        }
+      });
+
+      const dows = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+      let html = dows.map(d => `<div class="dow">${d}</div>`).join("");
+      for (let i = 0; i < firstDow; i++) html += `<div class="day empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const mood = moodByDay[key];
+        html += `<div class="day ${mood ? "mood-" + mood : ""}" onclick="actDate.value='${key}'">
+          <div>${d}</div>
+          <div style="font-size:16px;margin-top:4px;">${mood ? MOOD[mood].emoji : ""}</div>
+        </div>`;
+      }
+      calGrid.innerHTML = html;
+    }
+
+    function renderActs() {
+      renderCal();
+      actList.innerHTML = acts.length
+        ? acts.map(a => `<li class="item">
+            <span>${MOOD[a.mood]?.emoji || "📝"} ${a.date} — ${a.title}</span>
+            <button onclick="delAct(${a.id})">Hapus</button>
+          </li>`).join("")
+        : `<li style="color:var(--muted);">Belum ada aktivitas.</li>`;
+    }
+
+    calMonth.onchange = renderCal;
+
+    let txs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const fmt = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    txForm.onsubmit = e => {
+      e.preventDefault();
+      txs.unshift({ id: Date.now(), type: txType.value, title: txTitle.value.trim(), amount: +txAmt.value, date: txDate.value });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(txs));
+      txTitle.value = txAmt.value = "";
+      renderTx();
+    };
+    function renderTx() {
+      const inc = txs.filter(t => t.type === "pemasukan").reduce((s, t) => s + t.amount, 0);
+      const out = txs.filter(t => t.type === "pengeluaran").reduce((s, t) => s + t.amount, 0);
+      sIn.textContent = fmt(inc);
+      sOut.textContent = fmt(out);
+      sBal.textContent = fmt(inc - out);
+      txList.innerHTML = txs.map(t => `<li class="item">
+        <span>${t.date} · ${t.title}</span>
+        <strong>${t.type === "pemasukan" ? "+" : "-"}${fmt(t.amount)}</strong>
+      </li>`).join("");
+    }
+
+    note.value = localStorage.getItem(NOTE_KEY) || "";
+    note.oninput = () => localStorage.setItem(NOTE_KEY, note.value);
+
+    renderActs();
+    renderTx();
+  </script>
 </body>
 </html>
